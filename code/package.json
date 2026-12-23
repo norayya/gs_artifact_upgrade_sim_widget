@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:obfuscate": "vite build && node scripts/build-dist.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.5",
+    "javascript-obfuscator": "^5.12.2",
     "vite": "^8.0.3",
     "vite-plugin-singlefile": "^2.3.2",
     "vite-plugin-vue-devtools": "^8.1.1"

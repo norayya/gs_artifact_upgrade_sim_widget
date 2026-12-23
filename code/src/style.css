@@ -1,0 +1,38 @@
+/* 所有样式变量与基础重置严格限定在组件根节点 #gs-art-root 内，避免污染宿主页面全局样式 */
+#gs-art-root {
+  --gi-gold: #d3bc8e;
+  --gi-gold-bright: #f0d79e;
+  --gi-gold-line: rgba(211, 188, 142, 0.35);
+  --gi-amber-dark: #7d4e24;
+  --gi-amber-mid: #b97532;
+  --gi-amber-light: #d99b43;
+  --gi-parchment: #ece5d8;
+  --gi-ink: #343b4a;
+  --gi-ink-muted: #6e737f;
+  --gi-star: #ffcc32;
+  --gi-btn-ivory: #ece5d8;
+  --gi-btn-ivory-hover: #fff9ee;
+  --gi-btn-dark: #333b50;
+  --gi-btn-dark-hover: #414b66;
+  --gi-radius-lg: 12px;
+
+  display: inline-block;
+  vertical-align: top;
+  width: fit-content;
+  max-width: 920px;
+  margin: 0;
+  padding: 12px;
+  background: transparent;
+  color: var(--gi-ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+#gs-art-root,
+#gs-art-root *,
+#gs-art-root *::before,
+#gs-art-root *::after {
+  box-sizing: border-box;
+}

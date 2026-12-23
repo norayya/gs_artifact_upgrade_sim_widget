@@ -1,3 +1,5 @@
+import { floatToPercentString } from "@/utils/floatToText";
+
 /**
  * 词条类型
  *
@@ -33,6 +35,23 @@ export enum StatValueType  {
     float = 1,
 }
 
+export interface StatDefinition {
+    mainStat?: { values: number[] };
+    subStat?: { values: number[]; weight: number };
+    valueType: StatValueType;
+    name: {
+        en: string;
+        zh: string;
+    };
+}
+
+export interface SubStatEntry {
+    stat: StatType;
+    values: number[];
+    weight: number;
+    valueType: StatValueType;
+}
+
 /**
  * 词条数据
  *
@@ -40,11 +59,11 @@ export enum StatValueType  {
  *
  * .mainStat: (可空) 若为undefined, 则此词条不会在主词条中出现
  *
- * ..value: 若此词条可在主词条出现, 对应圣遗物强化等级的词条数值
+ * ..values: 若此词条可在主词条出现, 对应圣遗物强化等级的词条数值
  *
  * .subStat: (可空) 若为undefined, 则此词条不会在副词条中出现
  *
- * ..value: 若此词条可在副词条出现, 对应该副词条每次强化都可能会叠加的值
+ * ..values: 若此词条可在副词条出现, 对应该副词条每次强化都可能会叠加的值
  *
  * ..weight: 当为圣遗物添加词条时的随机词条权重
  *
@@ -52,12 +71,7 @@ export enum StatValueType  {
  *
  * .name: 名称
  */
-const statData: Record<StatType, {
-    mainStat?: { values: number[] },
-    subStat?: { values: number[], weight: number},
-    valueType: StatValueType,
-    name: Record<string, string>,
-}> = {
+const statData: Record<StatType, StatDefinition> = {
     [StatType.hpValue]: {
         mainStat: {
             values: [717, 920, 1123, 1326, 1530, 1733, 1936, 2139, 2342, 2545, 2749, 2952, 3155, 3358, 3561, 3764, 3967, 4171, 4374, 4577, 4780]
@@ -68,8 +82,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.int,
         name: {
-            name1: "Hp",
-            name2: "生命值"
+            en: "Hp",
+            zh: "生命值"
         }
     },
     [StatType.atkValue]: {
@@ -82,8 +96,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.int,
         name: {
-            name1: "Atk",
-            name2: "攻击力"
+            en: "Atk",
+            zh: "攻击力"
         }
     },
     [StatType.defValue]: {
@@ -94,8 +108,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.int,
         name: {
-            name1: "Def",
-            name2: "防御力"
+            en: "Def",
+            zh: "防御力"
         }
     },
     [StatType.hpPercent]: {
@@ -108,8 +122,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "Hp",
-            name2: "生命值"
+            en: "Hp",
+            zh: "生命值"
         }
     },
     [StatType.atkPercent]: {
@@ -122,8 +136,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "Atk",
-            name2: "攻击力"
+            en: "Atk",
+            zh: "攻击力"
         }
     },
     [StatType.defPercent]: {
@@ -136,8 +150,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "Def",
-            name2: "防御力"
+            en: "Def",
+            zh: "防御力"
         }
     },
     [StatType.elementalMastery]: {
@@ -150,8 +164,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.int,
         name: {
-            name1: "ElementalMastery",
-            name2: "元素精通"
+            en: "ElementalMastery",
+            zh: "元素精通"
         }
     },
     [StatType.energyRecharge]: {
@@ -164,8 +178,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "EnergyRecharge",
-            name2: "元素充能效率"
+            en: "EnergyRecharge",
+            zh: "元素充能效率"
         }
     },
     [StatType.criticalRate]: {
@@ -178,8 +192,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "CriticalRate",
-            name2: "暴击率"
+            en: "CriticalRate",
+            zh: "暴击率"
         }
     },
     [StatType.criticalDamage]: {
@@ -192,8 +206,8 @@ const statData: Record<StatType, {
         },
         valueType: StatValueType.float,
         name: {
-            name1: "CriticalDamage",
-            name2: "暴击伤害"
+            en: "CriticalDamage",
+            zh: "暴击伤害"
         }
     },
     [StatType.healingBonus]: {
@@ -203,8 +217,8 @@ const statData: Record<StatType, {
         subStat: undefined,
         valueType: StatValueType.float,
         name: {
-            name1: "HealingBonus",
-            name2: "治疗加成"
+            en: "HealingBonus",
+            zh: "治疗加成"
         }
     },
     [StatType.elementalDamageBonus]: {
@@ -214,8 +228,8 @@ const statData: Record<StatType, {
         subStat: undefined,
         valueType: StatValueType.float,
         name: {
-            name1: "ElementDamageBonus",
-            name2: "元素伤害加成"
+            en: "ElementDamageBonus",
+            zh: "元素伤害加成"
         }
     },
     [StatType.physicalDamageBonus]: {
@@ -225,8 +239,8 @@ const statData: Record<StatType, {
         subStat: undefined,
         valueType: StatValueType.float,
         name: {
-            name1: "PhysicalDamageBonus",
-            name2: "物理伤害加成"
+            en: "PhysicalDamageBonus",
+            zh: "物理伤害加成"
         }
     }
 }
@@ -236,55 +250,69 @@ const statData: Record<StatType, {
  *
  * stat: 副词条类型
  *
- * value: 若此词条可在副词条出现, 对应该副词条每次强化都可能会叠加的值
+ * values: 若此词条可在副词条出现, 对应该副词条每次强化都可能会叠加的值
  *
- * valueWeight: 当为圣遗物添加词条时的随机词条权重
+ * weight: 当为圣遗物添加词条时的随机词条权重
  *
  * valueType: 词条数值类型
  */
-export function getAllSubStats(): { stat: StatType, value: number[], valueWeight: number, valueType: StatValueType}[] {
-    const arr:  { stat: StatType, value: number[], valueWeight: number, valueType: StatValueType}[] = [];
+export function getAllSubStats(): SubStatEntry[] {
+    const subStats: SubStatEntry[] = [];
 
-    Object.entries(statData).forEach(([statType, v]) => {
-         if(v.subStat !== undefined){
-             arr.push({
-                 stat: Number(statType) as StatType,
-                 value: v.subStat.values,
-                 valueWeight: v.subStat.weight,
-                 valueType: v.valueType
-             })
-         }
+    Object.entries(statData).forEach(([statType, definition]) => {
+        if (definition.subStat !== undefined) {
+            subStats.push({
+                stat: Number(statType) as StatType,
+                values: definition.subStat.values,
+                weight: definition.subStat.weight,
+                valueType: definition.valueType
+            });
+        }
     });
 
-    return arr;
+    return subStats;
 }
 
-export function getStatName( stat: StatType) : string {
-    return statData[stat].name["name2"];
+export function getStatName(stat: StatType): string {
+    return statData[stat].name.zh;
 }
 
-export function getMainStatValue(stat: StatType, level: number): number{
-    const s = statData[stat];
-
-    if(s.valueType === StatValueType.float){
-        return s.mainStat.values[level]
-    }else if(s.valueType === StatValueType.int){
-        return s.mainStat.values[level];
+export function getMainStatValue(stat: StatType, level: number): number {
+    const mainStat = statData[stat].mainStat;
+    if (!mainStat) {
+        throw new Error(`Stat ${StatType[stat]} cannot be a main stat`);
     }
-}
-
-export function getSubStatValue(stat: StatType, upgradeLevel: number): number{
-    const s = statData[stat];
-
-    if(s.valueType === StatValueType.float){
-        return s.subStat.values[upgradeLevel]
-    }else if(s.valueType === StatValueType.int){
-        return s.subStat.values[upgradeLevel];
+    const value = mainStat.values[level];
+    if (value === undefined) {
+        throw new Error(`Invalid main stat level ${level} for ${StatType[stat]}`);
     }
+    return value;
 }
 
-export function getStatValueType(stat: StatType): StatValueType{
-    const s = statData[stat];
+export function getSubStatValue(stat: StatType, rollTier: number): number {
+    const subStat = statData[stat].subStat;
+    if (!subStat) {
+        throw new Error(`Stat ${StatType[stat]} cannot be a sub stat`);
+    }
+    const value = subStat.values[rollTier];
+    if (value === undefined) {
+        throw new Error(`Invalid sub stat roll tier ${rollTier} for ${StatType[stat]}`);
+    }
+    return value;
+}
 
-    return s.valueType;
+export function getStatValueType(stat: StatType): StatValueType {
+    return statData[stat].valueType;
+}
+
+const ROLL_TIER_GRADES = ["C", "B", "A", "S"] as const;
+
+export function getRollTierGrade(rollTier: number): string {
+    return ROLL_TIER_GRADES[rollTier] ?? "";
+}
+
+export function formatStatValue(stat: StatType, value: number): string {
+    return getStatValueType(stat) === StatValueType.int
+        ? value.toString()
+        : floatToPercentString(value, 1, true);
 }
